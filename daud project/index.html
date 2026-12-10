@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodBite — Zero Food Waste. Zero Hunger.</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js for Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064E3B',
+            },
+            slateDark: '#0F172A',
+            amberAccent: '#F59E0B',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .hero-pattern {
+      background-color: #0F172A;
+      background-image: radial-gradient(circle at 15% 20%, rgba(5, 150, 105, 0.28) 0%, transparent 45%),
+                        radial-gradient(circle at 85% 75%, rgba(245, 158, 11, 0.18) 0%, transparent 45%);
+    }
+    .card-hover {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-600 selection:text-white">
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== STICKY NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 glass-nav border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- Brand Logo -->
+        <a href="#home" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-brand-600 to-brand-700 flex items-center justify-center text-white shadow-md shadow-brand-600/20 group-hover:scale-105 transition-transform">
+            <i class="fa-solid fa-hand-holding-heart text-lg md:text-xl"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-extrabold text-xl md:text-2xl tracking-tight text-slate-900">Food<span class="text-brand-600">Bite</span></span>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">Live Bridge</span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-medium hidden sm:block">Zero Food Waste. Zero Hunger.</p>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-600">
+          <a href="#home" class="hover:text-brand-600 transition-colors">Home</a>
+          <a href="#how-it-works" class="hover:text-brand-600 transition-colors">How It Works</a>
+          <a href="#live-feed" class="hover:text-brand-600 transition-colors flex items-center gap-1.5">
+            Live Food Feed
+            <span id="nav-available-badge" class="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+          </a>
+          <a href="#ngos" class="hover:text-brand-600 transition-colors">Partner NGOs</a>
+          <a href="#analytics" class="hover:text-brand-600 transition-colors">Impact Analytics</a>
+        </nav>
+
+        <!-- Right Controls: Role Switcher + Donate CTA -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Interactive Role Toggle (Demo Mode Switcher) -->
+          <div class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" title="Switch presentation perspective">
+            <button id="role-btn-restaurant" onclick="setActiveRole('restaurant')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm">
+              <i class="fa-solid fa-utensils mr-1 text-brand-600"></i> Restaurant
+            </button>
+            <button id="role-btn-ngo" onclick="setActiveRole('ngo')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+              <i class="fa-solid fa-truck-medical mr-1 text-amber-500"></i> NGO Portal
+            </button>
+          </div>
+
+          <button onclick="openDonateModal()" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-semibold text-xs sm:text-sm px-3.5 sm:px-5 py-2.5 rounded-xl shadow-md shadow-brand-600/25 transition-all">
+            <i class="fa-solid fa-plus"></i>
+            <span>Donate Food</span>
+          </button>
+
+          <!-- Mobile Hamburger -->
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100" aria-label="Toggle Menu">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 pt-3 pb-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between bg-slate-100 p-1.5 rounded-xl">
+        <span class="text-xs font-semibold text-slate-500 pl-2">Demo Mode:</span>
+        <div class="flex gap-1">
+          <button id="mob-role-restaurant" onclick="setActiveRole('restaurant')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm">Restaurant</button>
+          <button id="mob-role-ngo" onclick="setActiveRole('ngo')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">NGO Portal</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-sm font-semibold text-slate-700">
+        <a href="#home" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl hover:bg-slate-50">Home</a>
+        <a href="#how-it-works" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl hover:bg-slate-50">How It Works</a>
+        <a href="#live-feed" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl hover:bg-slate-50">Live Food Feed</a>
+        <a href="#ngos" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl hover:bg-slate-50">Partner NGOs</a>
+        <a href="#analytics" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl hover:bg-slate-50 col-span-2">Impact Analytics</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="home" class="hero-pattern text-white relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-22 lg:py-24 relative z-10">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Left Mission Copy -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-brand-200 text-xs sm:text-sm font-semibold">
+            <span class="w-2 h-2 rounded-full bg-brand-400 animate-ping"></span>
+            <span>Real-Time Restaurant-to-NGO Food Rescue Network</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12]">
+            Turn Surplus Restaurant Meals into <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-amber-300">Hope & Nourishment.</span>
+          </h1>
+
+          <p class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Every night, quality food goes unserved at restaurants, events, and bakeries while thousands sleep hungry. <strong class="text-white">FoodBite</strong> bridges that gap in minutes—allowing restaurants to list leftover food and verified NGOs to claim, collect, and distribute it safely to families in need.
+          </p>
+
+          <!-- Primary CTAs -->
+          <div class="flex flex-col sm:flex-row gap-3.5 pt-2">
+            <button onclick="openDonateModal()" class="inline-flex items-center justify-center gap-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold px-6 py-4 rounded-2xl shadow-lg shadow-brand-600/30 transition-all text-sm sm:text-base">
+              <i class="fa-solid fa-bowl-food text-lg"></i>
+              <span>Donate Surplus Food (Restaurants)</span>
+            </button>
+            <a href="#live-feed" onclick="setActiveRole('ngo')" class="inline-flex items-center justify-center gap-2.5 bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold px-6 py-4 rounded-2xl transition-all text-sm sm:text-base">
+              <i class="fa-solid fa-hand-holding-medical text-amber-400 text-lg"></i>
+              <span>Claim Food for NGO</span>
+            </a>
+          </div>
+
+          <!-- Trust Indicators -->
+          <div class="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-400">
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-brand-400"></i> 100% Hygiene Verified</span>
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-bolt text-amber-400"></i> &lt; 45 Min Avg Pickup</span>
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-check-circle text-brand-400"></i> Zero Cost for NGOs</span>
+          </div>
+        </div>
+
+        <!-- Right Live Dispatch Preview Card -->
+        <div class="lg:col-span-5">
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-3xl p-6 shadow-2xl backdrop-blur-md space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-brand-400">Live Network Telemetry</p>
+                <h3 class="text-lg font-bold text-white mt-0.5">Active Rescue Pipeline</h3>
+              </div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> System Online
+              </span>
+            </div>
+
+            <!-- Live Stats Grid inside Hero Card -->
+            <div class="grid grid-cols-2 gap-3.5">
+              <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4">
+                <div class="w-9 h-9 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center mb-2.5">
+                  <i class="fa-solid fa-utensils"></i>
+                </div>
+                <p id="stat-meals-saved" class="text-2xl sm:text-3xl font-extrabold text-white">0</p>
+                <p class="text-xs text-slate-400 font-medium mt-0.5">Total Meals Rescued</p>
+              </div>
+
+              <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4">
+                <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center mb-2.5">
+                  <i class="fa-solid fa-clock"></i>
+                </div>
+                <p id="stat-active-batches" class="text-2xl sm:text-3xl font-extrabold text-white">0</p>
+                <p class="text-xs text-slate-400 font-medium mt-0.5">Ready for Pickup Now</p>
+              </div>
+
+              <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4">
+                <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center mb-2.5">
+                  <i class="fa-solid fa-building-ngo"></i>
+                </div>
+                <p id="stat-partner-ngos" class="text-2xl sm:text-3xl font-extrabold text-white">0</p>
+                <p class="text-xs text-slate-400 font-medium mt-0.5">Verified Partner NGOs</p>
+              </div>
+
+              <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4">
+                <div class="w-9 h-9 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center mb-2.5">
+                  <i class="fa-solid fa-leaf"></i>
+                </div>
+                <p id="stat-co2-saved" class="text-2xl sm:text-3xl font-extrabold text-white">0 kg</p>
+                <p class="text-xs text-slate-400 font-medium mt-0.5">CO₂ Emissions Prevented</p>
+              </div>
+            </div>
+
+            <!-- Quick Demo Reset / Action Bar -->
+            <div class="bg-slate-800/60 rounded-2xl p-3.5 border border-slate-700/60 flex items-center justify-between gap-3">
+              <div class="text-xs text-slate-300">
+                <span class="font-semibold text-white">University Demo Ready:</span> Interactive state persists automatically.
+              </div>
+              <button onclick="resetDemoData()" class="text-xs font-semibold text-amber-400 hover:text-amber-300 underline shrink-0">
+                Reset Demo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== HOW FOODBITE WORKS (3-STEP WORKFLOW) ==================== -->
+  <section id="how-it-works" class="py-16 md:py-20 bg-white border-b border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-600 bg-brand-50 px-3.5 py-1.5 rounded-full border border-brand-200">End-to-End Architecture</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-4">How FoodBite Connects Kitchens to Communities</h2>
+        <p class="text-slate-600 mt-3 text-sm sm:text-base">A transparent, three-stage redistribution pipeline ensuring food safety, rapid dispatch, and zero wastage.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8 relative">
+        <!-- Step 1 -->
+        <div class="bg-slate-50 rounded-3xl p-7 border border-slate-200/80 card-hover relative">
+          <div class="flex items-center justify-between mb-6">
+            <div class="w-14 h-14 rounded-2xl bg-brand-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-brand-600/20">
+              <i class="fa-solid fa-store"></i>
+            </div>
+            <span class="text-4xl font-black text-slate-200">01</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mb-2.5">Restaurant Lists Surplus</h3>
+          <p class="text-slate-600 text-sm leading-relaxed">
+            At closing time or post-event, restaurant managers log leftover fresh meals, quantity (servings), hygiene check, and safe pickup window in 30 seconds.
+          </p>
+          <div class="mt-5 pt-4 border-t border-slate-200/80 flex items-center gap-2 text-xs font-semibold text-brand-700">
+            <i class="fa-solid fa-circle-check"></i> Instant Geo-Tagged Listing
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-slate-50 rounded-3xl p-7 border border-slate-200/80 card-hover relative">
+          <div class="flex items-center justify-between mb-6">
+            <div class="w-14 h-14 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl shadow-lg shadow-amber-500/20">
+              <i class="fa-solid fa-bell"></i>
+            </div>
+            <span class="text-4xl font-black text-slate-200">02</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mb-2.5">NGOs Claim in Real Time</h3>
+          <p class="text-slate-600 text-sm leading-relaxed">
+            Verified NGOs (Edhi, Saylani, Akhuwat, Alkhidmat, Robin Hood Army) view live batches on the feed, claim available food, and dispatch a volunteer rider.
+          </p>
+          <div class="mt-5 pt-4 border-t border-slate-200/80 flex items-center gap-2 text-xs font-semibold text-amber-700">
+            <i class="fa-solid fa-bolt"></i> Prevents Duplicate Claims
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="bg-slate-50 rounded-3xl p-7 border border-slate-200/80 card-hover relative">
+          <div class="flex items-center justify-between mb-6">
+            <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-2xl shadow-lg shadow-slate-900/20">
+              <i class="fa-solid fa-people-carry-box"></i>
+            </div>
+            <span class="text-4xl font-black text-slate-200">03</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mb-2.5">Safe Pickup & Distribution</h3>
+          <p class="text-slate-600 text-sm leading-relaxed">
+            Food is collected before expiry and distributed to slums, shelters, and daily-wage laborers. Once delivered, impact metrics update automatically.
+          </p>
+          <div class="mt-5 pt-4 border-t border-slate-200/80 flex items-center gap-2 text-xs font-semibold text-slate-700">
+            <i class="fa-solid fa-chart-line"></i> Verified Impact Tracking
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LIVE FOOD DONATION FEED & NGO CLAIMING ==================== -->
+  <section id="live-feed" class="py-16 md:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Header + Role Banner -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-700 bg-brand-50 border border-brand-200 px-3 py-1 rounded-full mb-3">
+            <span class="w-2 h-2 rounded-full bg-brand-600 animate-pulse"></span> Live Marketplace
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Live Surplus Food Donations</h2>
+          <p class="text-slate-600 mt-1.5 text-sm sm:text-base">Browse real-time food batches posted by restaurants. NGOs can claim available meals for immediate pickup.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div id="role-indicator-pill" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-eye text-brand-600"></i>
+            <span>Viewing as: <strong id="current-role-label" class="text-slate-900">Restaurant & Public</strong></span>
+          </div>
+          <button onclick="openDonateModal()" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition-all">
+            <i class="fa-solid fa-plus"></i> Post Surplus Food
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter & Search Controls -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm mb-8 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <!-- Status Tabs -->
+          <div class="flex flex-wrap items-center gap-2" id="status-filter-group">
+            <button onclick="setStatusFilter('All')" data-status="All" class="status-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white transition-all">
+              All Batches (<span id="count-all">0</span>)
+            </button>
+            <button onclick="setStatusFilter('Available')" data-status="Available" class="status-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+              <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>Available (<span id="count-available">0</span>)
+            </button>
+            <button onclick="setStatusFilter('Claimed')" data-status="Claimed" class="status-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+              <span class="inline-block w-2 h-2 rounded-full bg-amber-500 mr-1.5"></span>Claimed by NGO (<span id="count-claimed">0</span>)
+            </button>
+            <button onclick="setStatusFilter('Delivered')" data-status="Delivered" class="status-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+              <span class="inline-block w-2 h-2 rounded-full bg-sky-500 mr-1.5"></span>Distributed (<span id="count-delivered">0</span>)
+            </button>
+          </div>
+
+          <!-- Search & Category Filter -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input type="text" id="search-input" oninput="renderDonations()" placeholder="Search food, restaurant, city..." class="w-full sm:w-60 pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500" />
+            </div>
+            <select id="category-filter" onchange="renderDonations()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="All">All Categories</option>
+              <option value="Cooked Meals">Cooked Meals</option>
+              <option value="Bakery & Desserts">Bakery & Desserts</option>
+              <option value="Raw Ingredients & Produce">Raw Ingredients & Produce</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Donations Grid -->
+      <div id="donations-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-feed-state" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-slate-300">
+        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-2xl mb-4">
+          <i class="fa-solid fa-bowl-rice"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">No food listings match your filter</h3>
+        <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">Try clearing your search filter or post a new surplus food donation batch.</p>
+        <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">Reset Filters</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VERIFIED PARTNER NGOs DIRECTORY ==================== -->
+  <section id="ngos" class="py-16 md:py-20 bg-white border-y border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-600 bg-amber-50 border border-amber-200 px-3.5 py-1.5 rounded-full">Trusted Redistribution Partners</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3">Verified NGO & Shelter Network</h2>
+          <p class="text-slate-600 mt-1.5 text-sm sm:text-base max-w-2xl">Every NGO on FoodBite undergoes physical verification, cold-chain/hygiene auditing, and community reach validation.</p>
+        </div>
+        <button onclick="openNgoModal()" class="inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-5 py-3 rounded-xl transition-all shrink-0">
+          <i class="fa-solid fa-handshake-angle text-amber-400"></i> Register New NGO
+        </button>
+      </div>
+
+      <!-- NGO Cards Grid -->
+      <div id="ngos-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== REAL-TIME IMPACT & ANALYTICS DASHBOARD ==================== -->
+  <section id="analytics" class="py-16 md:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-700 bg-brand-50 border border-brand-200 px-3.5 py-1.5 rounded-full">Data & Sustainability Metrics</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3">Social & Environmental Impact Dashboard</h2>
+        <p class="text-slate-600 mt-1.5 text-sm sm:text-base">Live analytics tracking meals rescued, carbon footprint reduction, and top community contributors.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6">
+        <!-- Weekly Meals Rescued Chart -->
+        <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-bold text-lg text-slate-900">Weekly Meals Rescued Trend</h3>
+              <p class="text-xs text-slate-500">Servings saved from landfill & distributed to shelters</p>
+            </div>
+            <span class="text-xs font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-full">+24.8% vs last week</span>
+          </div>
+          <div class="h-64 w-full">
+            <canvas id="weeklyChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Category Breakdown Doughnut Chart -->
+        <div class="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-lg text-slate-900">Food Surplus by Category</h3>
+            <p class="text-xs text-slate-500">Live distribution across active & completed batches</p>
+          </div>
+          <div class="h-52 w-full flex items-center justify-center my-2">
+            <canvas id="categoryChart"></canvas>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center text-xs">
+            <div>
+              <span class="font-bold text-slate-900 block" id="metric-cooked">0</span>
+              <span class="text-slate-500">Cooked Meals</span>
+            </div>
+            <div>
+              <span class="font-bold text-slate-900 block" id="metric-bakery">0</span>
+              <span class="text-slate-500">Bakery Items</span>
+            </div>
+            <div>
+              <span class="font-bold text-slate-900 block" id="metric-raw">0</span>
+              <span class="text-slate-500">Raw Produce</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leaderboard: Top Donor Restaurants & Active NGOs -->
+        <div class="lg:col-span-12 bg-slate-900 text-white p-6 sm:p-8 rounded-3xl shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h3 class="text-xl font-bold">Community Impact Champions</h3>
+              <p class="text-slate-400 text-xs sm:text-sm">Recognizing restaurants and NGOs leading the fight against hunger</p>
+            </div>
+            <button onclick="openSafetyModal()" class="inline-flex items-center gap-2 text-xs font-bold bg-white/10 hover:bg-white/15 border border-white/15 px-4 py-2.5 rounded-xl transition-all w-fit">
+              <i class="fa-solid fa-clipboard-check text-brand-400"></i> View Food Safety & Hygiene SOPs
+            </button>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <!-- Top Restaurants -->
+            <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-5">
+              <h4 class="text-sm font-bold uppercase tracking-wider text-brand-400 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-award"></i> Top Contributing Restaurants
+              </h4>
+              <div id="top-restaurants-list" class="space-y-3">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+
+            <!-- Top NGOs -->
+            <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-5">
+              <h4 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-heart-pulse"></i> Most Active Relief NGOs
+              </h4>
+              <div id="top-ngos-list" class="space-y-3">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-950 text-slate-400 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid md:grid-cols-4 gap-8 pb-10 border-b border-slate-800/80">
+        <div class="md:col-span-2 space-y-3">
+          <div class="flex items-center gap-2.5 text-white">
+            <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center">
+              <i class="fa-solid fa-hand-holding-heart"></i>
+            </div>
+            <span class="font-display font-extrabold text-xl">Food<span class="text-brand-500">Bite</span></span>
+          </div>
+          <p class="text-sm text-slate-400 max-w-md leading-relaxed">
+            A Software Engineering Capstone Platform bridging commercial food surplus with verified humanitarian NGOs to eliminate food waste and hunger in local communities.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-white font-bold text-sm mb-3">Platform Navigation</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#home" class="hover:text-brand-400 transition-colors">Home Overview</a></li>
+            <li><a href="#live-feed" class="hover:text-brand-400 transition-colors">Live Food Feed</a></li>
+            <li><a href="#ngos" class="hover:text-brand-400 transition-colors">Verified NGO Directory</a></li>
+            <li><a href="#analytics" class="hover:text-brand-400 transition-colors">Impact Analytics</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-bold text-sm mb-3">Quick Actions</h4>
+          <ul class="space-y-2 text-sm">
+            <li><button onclick="openDonateModal()" class="hover:text-brand-400 transition-colors">Donate Surplus Food</button></li>
+            <li><button onclick="openNgoModal()" class="hover:text-brand-400 transition-colors">Register Partner NGO</button></li>
+            <li><button onclick="openSafetyModal()" class="hover:text-brand-400 transition-colors">Food Hygiene Standards</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>© 2026 FoodBite — University Software Engineering Project. Built for Social Good.</p>
+        <p class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-brand-500"></span> UN SDG Goal #2 (Zero Hunger) & #12 (Responsible Consumption)
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL 1: POST SURPLUS FOOD (RESTAURANT) ==================== -->
+  <div id="donate-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto animate-fadeIn">
+      <div class="bg-gradient-to-r from-brand-600 to-brand-700 px-6 py-5 text-white flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-100">Restaurant Donation Portal</span>
+          <h3 class="text-xl font-extrabold mt-0.5">Post Surplus Food Batch</h3>
+        </div>
+        <button onclick="closeDonateModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="donate-form" onsubmit="handleDonateSubmit(event)" class="p-6 space-y-4">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Restaurant / Outlet Name *</label>
+            <input type="text" id="don-restaurant" required placeholder="e.g., Monal Downtown / Butt Karahi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Manager Contact Phone *</label>
+            <input type="tel" id="don-phone" required placeholder="e.g., 0300-1234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Food Item Title *</label>
+            <input type="text" id="don-title" required placeholder="e.g., Chicken Biryani & Raita Trays" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Food Category *</label>
+            <select id="don-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+              <option value="Cooked Meals">Cooked Meals</option>
+              <option value="Bakery & Desserts">Bakery & Desserts</option>
+              <option value="Raw Ingredients & Produce">Raw Ingredients & Produce</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Estimated Servings (People) *</label>
+            <input type="number" id="don-servings" min="5" max="2000" required placeholder="e.g., 45" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Safe Pickup Window *</label>
+            <select id="don-expiry" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+              <option value="Within 1 Hour (Urgent)">Within 1 Hour (Urgent)</option>
+              <option value="Within 2 Hours" selected>Within 2 Hours</option>
+              <option value="Within 4 Hours">Within 4 Hours</option>
+              <option value="Before Midnight Today">Before Midnight Today</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Pickup Address & Area *</label>
+          <input type="text" id="don-address" required placeholder="e.g., F-7 Markaz, Jinnah Super, Islamabad" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Dietary & Packaging Notes</label>
+          <input type="text" id="don-notes" placeholder="e.g., 100% Halal, freshly cooked today, sealed foil trays" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-start gap-2.5">
+          <input type="checkbox" id="don-hygiene" required checked class="mt-1 rounded text-brand-600 focus:ring-brand-500" />
+          <label for="don-hygiene" class="text-xs text-emerald-900 leading-relaxed">
+            <strong>Food Safety Pledge:</strong> I confirm this food was prepared hygienically, is unspoiled, stored at safe temperatures, and is fit for immediate human consumption.
+          </label>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeDonateModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-600/20">
+            <i class="fa-solid fa-paper-plane mr-1.5"></i> Publish to Live Feed
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: CLAIM FOOD FOR NGO ==================== -->
+  <div id="claim-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="bg-slate-900 px-6 py-5 text-white flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-400">NGO Dispatch Assignment</span>
+          <h3 class="text-xl font-extrabold mt-0.5">Claim Food Batch for Relief</h3>
+        </div>
+        <button onclick="closeClaimModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="claim-form" onsubmit="handleClaimSubmit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="claim-donation-id" />
+
+        <!-- Selected Batch Summary -->
+        <div id="claim-summary-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Select Verified NGO / Shelter *</label>
+          <select id="claim-ngo-select" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-medium focus:ring-2 focus:ring-amber-500 outline-none">
+            <!-- Populated dynamically from NGOs list -->
+          </select>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Assigned Volunteer / Rider *</label>
+            <input type="text" id="claim-volunteer" required placeholder="e.g., Muhammad Bilal" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Estimated Pickup Arrival *</label>
+            <select id="claim-eta" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+              <option value="15 mins">In 15 Minutes</option>
+              <option value="25 mins" selected>In 25 Minutes</option>
+              <option value="40 mins">In 40 Minutes</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Target Distribution Zone *</label>
+          <input type="text" id="claim-target-zone" required placeholder="e.g., Sector G-7 Shelter / Civil Hospital Attendants" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeClaimModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-md">
+            <i class="fa-solid fa-truck-fast mr-1.5"></i> Confirm Claim & Dispatch
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: REGISTER NEW NGO ==================== -->
+  <div id="ngo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="bg-slate-900 px-6 py-5 text-white flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-400">Partner Onboarding</span>
+          <h3 class="text-xl font-extrabold mt-0.5">Register Verified NGO / Trust</h3>
+        </div>
+        <button onclick="closeNgoModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="ngo-form" onsubmit="handleNgoSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Organization / Trust Name *</label>
+          <input type="text" id="ngo-name" required placeholder="e.g., Rizq Food Bank Foundation" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Registration / License ID *</label>
+            <input type="text" id="ngo-reg" required placeholder="e.g., SWD-99421" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Daily Meal Capacity *</label>
+            <input type="number" id="ngo-capacity" required min="20" placeholder="e.g., 350" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Coverage City / Areas *</label>
+            <input type="text" id="ngo-area" required placeholder="e.g., Lahore, Gulberg & Model Town" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Dispatch Helpline *</label>
+            <input type="tel" id="ngo-phone" required placeholder="e.g., 0321-9876543" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeNgoModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-md">
+            Complete Verification
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: FOOD SAFETY SOPs ==================== -->
+  <div id="safety-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="bg-brand-700 px-6 py-5 text-white flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-200">Quality Assurance</span>
+          <h3 class="text-xl font-extrabold mt-0.5">FoodBite Hygiene & Safety SOPs</h3>
+        </div>
+        <button onclick="closeSafetyModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-sm text-slate-600">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 font-bold">1</div>
+          <div>
+            <h4 class="font-bold text-slate-900">Untouched Surplus Only</h4>
+            <p class="text-xs mt-0.5">Only unserved kitchen surplus or buffet trays kept in food-grade warmers/chillers are permitted. Plate leftovers are strictly prohibited.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 font-bold">2</div>
+          <div>
+            <h4 class="font-bold text-slate-900">Strict Time-Window Enforcement</h4>
+            <p class="text-xs mt-0.5">Cooked meals must be collected and distributed within 2 to 4 hours of listing to prevent bacterial growth.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 font-bold">3</div>
+          <div>
+            <h4 class="font-bold text-slate-900">Sealed Food-Grade Packaging</h4>
+            <p class="text-xs mt-0.5">Restaurants pack items in sealed aluminum/food-grade containers, and NGO riders transport them in insulated thermal boxes.</p>
+          </div>
+        </div>
+        <div class="pt-2 text-right">
+          <button onclick="closeSafetyModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Understood</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC (JAVASCRIPT) ==================== -->
+  <script>
+    // -------------------- SEED DATA FOR UNIVERSITY DEMO --------------------
+    const INITIAL_NGOS = [
+      {
+        id: 'ngo-1',
+        name: 'Saylani Welfare Dastarkhwan',
+        regId: 'SW-88210',
+        area: 'Karachi, Lahore, Islamabad & Attock',
+        capacity: 1200,
+        phone: '021-111-729-526',
+        verified: true,
+        mealsDistributed: 420
+      },
+      {
+        id: 'ngo-2',
+        name: 'Edhi Hunger Relief Network',
+        regId: 'ED-10492',
+        area: 'Nationwide Shelters & Hospitals',
+        capacity: 1500,
+        phone: '115 / 051-2827844',
+        verified: true,
+        mealsDistributed: 510
+      },
+      {
+        id: 'ngo-3',
+        name: 'Akhuwat Community Kitchen',
+        regId: 'AK-55319',
+        area: 'Lahore, Rawalpindi & Faisalabad',
+        capacity: 650,
+        phone: '042-111-448-464',
+        verified: true,
+        mealsDistributed: 280
+      },
+      {
+        id: 'ngo-4',
+        name: 'Alkhidmat Foundation Food Bank',
+        regId: 'AL-77412',
+        area: 'Punjab & KPK District Centers',
+        capacity: 900,
+        phone: '0800-44448',
+        verified: true,
+        mealsDistributed: 345
+      },
+      {
+        id: 'ngo-5',
+        name: 'Robin Hood Army Volunteers',
+        regId: 'RHA-3091',
+        area: 'University Towns & Urban Slums',
+        capacity: 400,
+        phone: '0300-8451290',
+        verified: true,
+        mealsDistributed: 195
+      }
+    ];
+
+    const INITIAL_DONATIONS = [
+      {
+        id: 'don-101',
+        restaurant: 'Savour Foods & Pulao House',
+        phone: '051-2274810',
+        title: 'Chicken Pulao Kabab & Shami Boxes',
+        category: 'Cooked Meals',
+        servings: 65,
+        expiry: 'Within 2 Hours',
+        address: 'Blue Area, Jinnah Avenue, Islamabad',
+        notes: '100% Halal, freshly packed in sealed boxes with raita',
+        status: 'Available',
+        postedAt: '18 mins ago',
+        claimedByNgo: null,
+        volunteer: null,
+        eta: null,
+        targetZone: null
+      },
+      {
+        id: 'don-102',
+        restaurant: 'Tehzeeb Bakers & Confectioners',
+        phone: '051-5567890',
+        title: 'Fresh Bread Loaves, Buns & Savory Patties',
+        category: 'Bakery & Desserts',
+        servings: 90,
+        expiry: 'Within 4 Hours',
+        address: 'Saddar Bank Road, Rawalpindi',
+        notes: 'End-of-day fresh bakery batch, hygienically bagged',
+        status: 'Available',
+        postedAt: '32 mins ago',
+        claimedByNgo: null,
+        volunteer: null,
+        eta: null,
+        targetZone: null
+      },
+      {
+        id: 'don-103',
+        restaurant: 'Butt Karahi & BBQ Tikka',
+        phone: '042-37234112',
+        title: 'Chicken Karahi, Daal Mash & 80 Tandoori Naan',
+        category: 'Cooked Meals',
+        servings: 50,
+        expiry: 'Within 1 Hour (Urgent)',
+        address: 'Lakshmi Chowk, Lahore',
+        notes: 'Hot foil trays ready at front counter',
+        status: 'Claimed',
+        postedAt: '50 mins ago',
+        claimedByNgo: 'Akhuwat Community Kitchen',
+        volunteer: 'Usman Tariq (Bike #LEB-4412)',
+        eta: '15 mins',
+        targetZone: 'Data Darbar Shelter Camp'
+      },
+      {
+        id: 'don-104',
+        restaurant: 'Green Valley Organic Mart',
+        phone: '0301-5549012',
+        title: 'Fresh Tomatoes, Potatoes & Seasonal Vegetables (25kg)',
+        category: 'Raw Ingredients & Produce',
+        servings: 85,
+        expiry: 'Before Midnight Today',
+        address: 'GT Road, Attock City',
+        notes: 'Sorted fresh produce ideal for community soup kitchens',
+        status: 'Available',
+        postedAt: '1 hour ago',
+        claimedByNgo: null,
+        volunteer: null,
+        eta: null,
+        targetZone: null
+      },
+      {
+        id: 'don-105',
+        restaurant: 'Pearl Continental Banquet Hall',
+        phone: '051-111-505-505',
+        title: 'Wedding Buffet Surplus: Mutton Biryani & Korma',
+        category: 'Cooked Meals',
+        servings: 140,
+        expiry: 'Completed',
+        address: 'The Mall Road, Rawalpindi',
+        notes: 'Untouched buffet warmers transferred to NGO containers',
+        status: 'Delivered',
+        postedAt: '3 hours ago',
+        claimedByNgo: 'Edhi Hunger Relief Network',
+        volunteer: 'Zeeshan Ahmed (Van #RIL-902)',
+        eta: 'Delivered',
+        targetZone: 'DHQ Hospital Patient Families'
+      }
+    ];
+
+    // -------------------- APPLICATION STATE --------------------
+    let donations = [];
+    let ngos = [];
+    let currentStatusFilter = 'All';
+    let currentRole = 'restaurant'; // 'restaurant' | 'ngo'
+    let weeklyChartInstance = null;
+    let categoryChartInstance = null;
+
+    // -------------------- INITIALIZATION --------------------
+    function initApp() {
+      const savedDonations = localStorage.getItem('foodbite_donations_v1');
+      const savedNgos = localStorage.getItem('foodbite_ngos_v1');
+
+      donations = savedDonations ? JSON.parse(savedDonations) : [...INITIAL_DONATIONS];
+      ngos = savedNgos ? JSON.parse(savedNgos) : [...INITIAL_NGOS];
+
+      saveState();
+      refreshAllUI();
+    }
+
+    function saveState() {
+      localStorage.setItem('foodbite_donations_v1', JSON.stringify(donations));
+      localStorage.setItem('foodbite_ngos_v1', JSON.stringify(ngos));
+    }
+
+    function resetDemoData() {
+      donations = JSON.parse(JSON.stringify(INITIAL_DONATIONS));
+      ngos = JSON.parse(JSON.stringify(INITIAL_NGOS));
+      saveState();
+      refreshAllUI();
+      showToast('Demo data restored to default university presentation state.', 'info');
+    }
+
+    function refreshAllUI() {
+      updateStatsAndCounters();
+      renderDonations();
+      renderNgos();
+      renderLeaderboards();
+      renderCharts();
+    }
+
+    // -------------------- ROLE SWITCHER (RESTAURANT vs NGO DEMO MODE) --------------------
+    function setActiveRole(role) {
+      currentRole = role;
+      const restBtn = document.getElementById('role-btn-restaurant');
+      const ngoBtn = document.getElementById('role-btn-ngo');
+      const mobRestBtn = document.getElementById('mob-role-restaurant');
+      const mobNgoBtn = document.getElementById('mob-role-ngo');
+      const roleLabel = document.getElementById('current-role-label');
+
+      if (role === 'restaurant') {
+        restBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm';
+        ngoBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+        mobRestBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm';
+        mobNgoBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+        roleLabel.textContent = 'Restaurant & Donor Mode';
+        showToast('Switched to Restaurant Donor View — Post surplus food anytime.', 'success');
+      } else {
+        ngoBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-900 text-white shadow-sm';
+        restBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+        mobNgoBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm';
+        mobRestBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+        roleLabel.textContent = 'NGO Dispatch Portal';
+        showToast('Switched to NGO Portal View — Claim available meals for pickup.', 'info');
+      }
+      renderDonations();
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    // -------------------- STATS & COUNTERS --------------------
+    function updateStatsAndCounters() {
+      const baseHistoricMeals = 1480; // Cumulative impact prior to current live session
+      const sessionDeliveredMeals = donations
+        .filter(d => d.status === 'Delivered')
+        .reduce((sum, item) => sum + Number(item.servings), 0);
+
+      const totalMealsSaved = baseHistoricMeals + sessionDeliveredMeals;
+      const availableCount = donations.filter(d => d.status === 'Available').length;
+      const claimedCount = donations.filter(d => d.status === 'Claimed').length;
+      const deliveredCount = donations.filter(d => d.status === 'Delivered').length;
+      const co2SavedKg = Math.round(totalMealsSaved * 1.9); // ~1.9kg CO2 saved per rescued meal
+
+      document.getElementById('stat-meals-saved').textContent = totalMealsSaved.toLocaleString();
+      document.getElementById('stat-active-batches').textContent = availableCount;
+      document.getElementById('stat-partner-ngos').textContent = ngos.length;
+      document.getElementById('stat-co2-saved').textContent = `${co2SavedKg.toLocaleString()} kg`;
+
+      document.getElementById('nav-available-badge').textContent = availableCount;
+      document.getElementById('count-all').textContent = donations.length;
+      document.getElementById('count-available').textContent = availableCount;
+      document.getElementById('count-claimed').textContent = claimedCount;
+      document.getElementById('count-delivered').textContent = deliveredCount;
+    }
+
+    // -------------------- FILTERING & RENDERING DONATION FEED --------------------
+    function setStatusFilter(status) {
+      currentStatusFilter = status;
+      document.querySelectorAll('.status-tab').forEach(btn => {
+        if (btn.dataset.status === status) {
+          btn.className = 'status-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white transition-all';
+        } else {
+          btn.className = 'status-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all';
+        }
+      });
+      renderDonations();
+    }
+
+    function resetFilters() {
+      currentStatusFilter = 'All';
+      document.getElementById('search-input').value = '';
+      document.getElementById('category-filter').value = 'All';
+      setStatusFilter('All');
+    }
+
+    function renderDonations() {
+      const grid = document.getElementById('donations-grid');
+      const emptyState = document.getElementById('empty-feed-state');
+      const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+      const categoryFilter = document.getElementById('category-filter').value;
+
+      const filtered = donations.filter(item => {
+        const matchesStatus = currentStatusFilter === 'All' || item.status === currentStatusFilter;
+        const matchesCategory = categoryFilter === 'All' || item.category === categoryFilter;
+        const matchesSearch =
+          item.title.toLowerCase().includes(searchQuery) ||
+          item.restaurant.toLowerCase().includes(searchQuery) ||
+          item.address.toLowerCase().includes(searchQuery);
+        return matchesStatus && matchesCategory && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(item => {
+        // Status styling
+        let statusBadge = '';
+        let actionArea = '';
+
+        if (item.status === 'Available') {
+          statusBadge = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Available Now
+          </span>`;
+
+          actionArea = `
+            <button onclick="openClaimModal('${item.id}')" class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition-all flex items-center justify-center gap-2">
+              <i class="fa-solid fa-hand-holding-heart"></i>
+              <span>Claim Batch for NGO</span>
+            </button>
+          `;
+        } else if (item.status === 'Claimed') {
+          statusBadge = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+            <i class="fa-solid fa-truck-fast text-amber-600"></i> Claimed by NGO
+          </span>`;
+
+          actionArea = `
+            <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3 text-xs space-y-1 mb-3">
+              <p class="font-bold text-amber-950"><i class="fa-solid fa-building-ngo mr-1 text-amber-600"></i> ${escapeHtml(item.claimedByNgo)}</p>
+              <p class="text-amber-800">Rider: <strong>${escapeHtml(item.volunteer)}</strong> (ETA: ${escapeHtml(item.eta)})</p>
+              <p class="text-amber-700">Destination: ${escapeHtml(item.targetZone)}</p>
+            </div>
+            <button onclick="markAsDelivered('${item.id}')" class="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 text-white transition-all flex items-center justify-center gap-2">
+              <i class="fa-solid fa-circle-check text-brand-400"></i>
+              <span>Mark as Picked Up & Distributed</span>
+            </button>
+          `;
+        } else {
+          statusBadge = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">
+            <i class="fa-solid fa-check-double"></i> Distributed
+          </span>`;
+
+          actionArea = `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
+              <p class="font-semibold text-slate-800"><i class="fa-solid fa-heart text-brand-600 mr-1"></i> Distributed by ${escapeHtml(item.claimedByNgo)}</p>
+              <p>Delivered to: <span class="font-medium text-slate-700">${escapeHtml(item.targetZone)}</span></p>
+            </div>
+          `;
+        }
+
+        // Category icon
+        let catIcon = 'fa-bowl-food';
+        if (item.category === 'Bakery & Desserts') catIcon = 'fa-bread-slice';
+        if (item.category === 'Raw Ingredients & Produce') catIcon = 'fa-carrot';
+
+        return `
+          <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm card-hover flex flex-col justify-between">
+            <div>
+              <!-- Top Row: Status & Servings -->
+              <div class="flex items-center justify-between gap-2 mb-4">
+                ${statusBadge}
+                <span class="text-xs font-extrabold text-slate-800 bg-slate-100 px-3 py-1 rounded-full">
+                  <i class="fa-solid fa-users text-brand-600 mr-1"></i> ${item.servings} Servings
+                </span>
+              </div>
+
+              <!-- Food Title & Restaurant -->
+              <div class="mb-3">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 flex items-center gap-1.5 mb-1">
+                  <i class="fa-solid ${catIcon}"></i> ${escapeHtml(item.category)}
+                </span>
+                <h3 class="text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(item.title)}</h3>
+                <p class="text-sm font-semibold text-slate-700 mt-1 flex items-center gap-1.5">
+                  <i class="fa-solid fa-utensils text-slate-400 text-xs"></i> ${escapeHtml(item.restaurant)}
+                </p>
+              </div>
+
+              <!-- Details List -->
+              <div class="space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-3 mb-4">
+                <p class="flex items-start gap-2">
+                  <i class="fa-solid fa-location-dot text-rose-500 mt-0.5"></i>
+                  <span>${escapeHtml(item.address)}</span>
+                </p>
+                <p class="flex items-center gap-2">
+                  <i class="fa-regular fa-clock text-amber-600"></i>
+                  <span>Pickup Window: <strong class="text-slate-800">${escapeHtml(item.expiry)}</strong></span>
+                </p>
+                <p class="flex items-center gap-2">
+                  <i class="fa-solid fa-phone text-slate-400"></i>
+                  <span>Contact: ${escapeHtml(item.phone)} • <span class="text-slate-400">${escapeHtml(item.postedAt)}</span></span>
+                </p>
+                ${item.notes ? `<p class="bg-slate-50 rounded-lg p-2 text-slate-600 italic border border-slate-100">"${escapeHtml(item.notes)}"</p>` : ''}
+              </div>
+            </div>
+
+            <!-- Action Footer -->
+            <div class="pt-2">
+              ${actionArea}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------- RENDER VERIFIED NGOs --------------------
+    function renderNgos() {
+      const grid = document.getElementById('ngos-grid');
+      grid.innerHTML = ngos.map(ngo => {
+        const activeClaims = donations.filter(d => d.claimedByNgo === ngo.name && d.status === 'Claimed').length;
+        return `
+          <div class="bg-slate-50 rounded-3xl border border-slate-200/90 p-6 card-hover flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center text-xl font-bold shrink-0">
+                  <i class="fa-solid fa-hands-holding-circle"></i>
+                </div>
+                <span class="inline-flex items-center gap-1 text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200 px-2.5 py-1 rounded-full">
+                  <i class="fa-solid fa-circle-check"></i> Verified NGO
+                </span>
+              </div>
+
+              <h3 class="text-lg font-extrabold text-slate-900">${escapeHtml(ngo.name)}</h3>
+              <p class="text-xs font-medium text-slate-500 mt-0.5">Reg ID: ${escapeHtml(ngo.regId)}</p>
+
+              <div class="mt-4 space-y-2 text-xs text-slate-600 border-t border-slate-200/80 pt-3">
+                <p><i class="fa-solid fa-map-pin text-brand-600 w-4"></i> <strong>Coverage:</strong> ${escapeHtml(ngo.area)}</p>
+                <p><i class="fa-solid fa-bowl-food text-amber-600 w-4"></i> <strong>Daily Capacity:</strong> ${ngo.capacity} meals/day</p>
+                <p><i class="fa-solid fa-phone text-slate-500 w-4"></i> <strong>Helpline:</strong> ${escapeHtml(ngo.phone)}</p>
+              </div>
+            </div>
+
+            <div class="mt-5 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">Active Pickups: <strong class="text-amber-600">${activeClaims}</strong></span>
+              <span class="font-bold text-brand-700">${ngo.mealsDistributed}+ Meals Served</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------- RENDER LEADERBOARDS --------------------
+    function renderLeaderboards() {
+      // Aggregate servings by restaurant
+      const restMap = {};
+      donations.forEach(d => {
+        restMap[d.restaurant] = (restMap[d.restaurant] || 0) + Number(d.servings);
+      });
+      const topRestaurants = Object.entries(restMap)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4);
+
+      document.getElementById('top-restaurants-list').innerHTML = topRestaurants.map(([name, servings], idx) => `
+        <div class="flex items-center justify-between bg-slate-900/70 px-4 py-3 rounded-xl border border-slate-700/60">
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-full bg-brand-600/30 text-brand-300 text-xs font-bold flex items-center justify-center">#${idx + 1}</span>
+            <span class="text-sm font-semibold text-white">${escapeHtml(name)}</span>
+          </div>
+          <span class="text-xs font-bold text-brand-400">${servings} Servings</span>
+        </div>
+      `).join('');
+
+      // Top NGOs sorted by mealsDistributed
+      const topNgos = [...ngos].sort((a, b) => b.mealsDistributed - a.mealsDistributed).slice(0, 4);
+      document.getElementById('top-ngos-list').innerHTML = topNgos.map((ngo, idx) => `
+        <div class="flex items-center justify-between bg-slate-900/70 px-4 py-3 rounded-xl border border-slate-700/60">
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold flex items-center justify-center">#${idx + 1}</span>
+            <span class="text-sm font-semibold text-white">${escapeHtml(ngo.name)}</span>
+          </div>
+          <span class="text-xs font-bold text-amber-400">${ngo.mealsDistributed} Meals</span>
+        </div>
+      `).join('');
+    }
+
+    // -------------------- ANALYTICS CHARTS (CHART.JS) --------------------
+    function renderCharts() {
+      const cookedServings = donations.filter(d => d.category === 'Cooked Meals').reduce((s, d) => s + Number(d.servings), 0);
+      const bakeryServings = donations.filter(d => d.category === 'Bakery & Desserts').reduce((s, d) => s + Number(d.servings), 0);
+      const rawServings = donations.filter(d => d.category === 'Raw Ingredients & Produce').reduce((s, d) => s + Number(d.servings), 0);
+
+      document.getElementById('metric-cooked').textContent = `${cookedServings} srv`;
+      document.getElementById('metric-bakery').textContent = `${bakeryServings} srv`;
+      document.getElementById('metric-raw').textContent = `${rawServings} srv`;
+
+      // Weekly Line/Bar Chart
+      const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+      if (weeklyChartInstance) weeklyChartInstance.destroy();
+      weeklyChartInstance = new Chart(weeklyCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun (Live)'],
+          datasets: [{
+            label: 'Meals Rescued',
+            data: [180, 225, 195, 260, 340, 310, cookedServings + bakeryServings + rawServings],
+            backgroundColor: '#059669',
+            borderRadius: 8,
+            barThickness: 26
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#F1F5F9' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      // Category Doughnut Chart
+      const catCtx = document.getElementById('categoryChart').getContext('2d');
+      if (categoryChartInstance) categoryChartInstance.destroy();
+      categoryChartInstance = new Chart(catCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Cooked Meals', 'Bakery & Desserts', 'Raw Produce'],
+          datasets: [{
+            data: [cookedServings || 1, bakeryServings || 1, rawServings || 1],
+            backgroundColor: ['#059669', '#F59E0B', '#0F172A'],
+            borderWidth: 0,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // -------------------- MODAL HANDLERS & WORKFLOW ACTIONS --------------------
+    function openDonateModal() {
+      const modal = document.getElementById('donate-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDonateModal() {
+      const modal = document.getElementById('donate-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleDonateSubmit(e) {
+      e.preventDefault();
+      const newDonation = {
+        id: 'don-' + Date.now(),
+        restaurant: document.getElementById('don-restaurant').value.trim(),
+        phone: document.getElementById('don-phone').value.trim(),
+        title: document.getElementById('don-title').value.trim(),
+        category: document.getElementById('don-category').value,
+        servings: parseInt(document.getElementById('don-servings').value, 10),
+        expiry: document.getElementById('don-expiry').value,
+        address: document.getElementById('don-address').value.trim(),
+        notes: document.getElementById('don-notes').value.trim() || 'Hygienically packed & verified ready for pickup',
+        status: 'Available',
+        postedAt: 'Just now',
+        claimedByNgo: null,
+        volunteer: null,
+        eta: null,
+        targetZone: null
+      };
+
+      donations.unshift(newDonation);
+      saveState();
+      refreshAllUI();
+      document.getElementById('donate-form').reset();
+      closeDonateModal();
+      showToast(`Success! "${newDonation.title}" (${newDonation.servings} servings) is now live for NGOs.`, 'success');
+
+      // Smooth scroll to live feed
+      document.getElementById('live-feed').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Claim Modal
+    function openClaimModal(donationId) {
+      const item = donations.find(d => d.id === donationId);
+      if (!item) return;
+
+      document.getElementById('claim-donation-id').value = item.id;
+      document.getElementById('claim-summary-box').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase text-brand-700">${escapeHtml(item.restaurant)}</span>
+          <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">${item.servings} Servings</span>
+        </div>
+        <p class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(item.title)}</p>
+        <p class="text-xs text-slate-500"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i> ${escapeHtml(item.address)}</p>
+      `;
+
+      const select = document.getElementById('claim-ngo-select');
+      select.innerHTML = ngos.map(n => `<option value="${escapeHtml(n.name)}">${escapeHtml(n.name)} (${escapeHtml(n.area)})</option>`).join('');
+
+      const modal = document.getElementById('claim-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeClaimModal() {
+      const modal = document.getElementById('claim-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleClaimSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('claim-donation-id').value;
+      const selectedNgo = document.getElementById('claim-ngo-select').value;
+      const volunteer = document.getElementById('claim-volunteer').value.trim();
+      const eta = document.getElementById('claim-eta').value;
+      const targetZone = document.getElementById('claim-target-zone').value.trim();
+
+      const idx = donations.findIndex(d => d.id === id);
+      if (idx !== -1) {
+        donations[idx].status = 'Claimed';
+        donations[idx].claimedByNgo = selectedNgo;
+        donations[idx].volunteer = volunteer;
+        donations[idx].eta = eta;
+        donations[idx].targetZone = targetZone;
+
+        saveState();
+        refreshAllUI();
+        closeClaimModal();
+        document.getElementById('claim-form').reset();
+        showToast(`Batch claimed by ${selectedNgo}! Rider ${volunteer} dispatched (ETA: ${eta}).`, 'success');
+      }
+    }
+
+    function markAsDelivered(donationId) {
+      const idx = donations.findIndex(d => d.id === donationId);
+      if (idx !== -1) {
+        const item = donations[idx];
+        item.status = 'Delivered';
+        item.eta = 'Delivered';
+
+        // Credit NGO mealsDistributed stat
+        const ngoObj = ngos.find(n => n.name === item.claimedByNgo);
+        if (ngoObj) {
+          ngoObj.mealsDistributed += Number(item.servings);
+        }
+
+        saveState();
+        refreshAllUI();
+        showToast(`Amazing! ${item.servings} meals marked as safely distributed to ${item.targetZone}.`, 'success');
+      }
+    }
+
+    // NGO Onboarding Modal
+    function openNgoModal() {
+      const modal = document.getElementById('ngo-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeNgoModal() {
+      const modal = document.getElementById('ngo-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleNgoSubmit(e) {
+      e.preventDefault();
+      const newNgo = {
+        id: 'ngo-' + Date.now(),
+        name: document.getElementById('ngo-name').value.trim(),
+        regId: document.getElementById('ngo-reg').value.trim(),
+        capacity: parseInt(document.getElementById('ngo-capacity').value, 10),
+        area: document.getElementById('ngo-area').value.trim(),
+        phone: document.getElementById('ngo-phone').value.trim(),
+        verified: true,
+        mealsDistributed: 0
+      };
+
+      ngos.unshift(newNgo);
+      saveState();
+      refreshAllUI();
+      document.getElementById('ngo-form').reset();
+      closeNgoModal();
+      showToast(`${newNgo.name} has been verified and added to the FoodBite NGO Network!`, 'success');
+    }
+
+    // Safety Modal
+    function openSafetyModal() {
+      const modal = document.getElementById('safety-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSafetyModal() {
+      const modal = document.getElementById('safety-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // -------------------- TOAST NOTIFICATIONS --------------------
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const colors = type === 'success'
+        ? 'bg-slate-900 text-white border-brand-500'
+        : 'bg-slate-800 text-white border-amber-400';
+
+      const icon = type === 'success'
+        ? '<i class="fa-solid fa-circle-check text-brand-400 text-lg"></i>'
+        : '<i class="fa-solid fa-circle-info text-amber-400 text-lg"></i>';
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border-l-4 ${colors} text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.innerHTML = `${icon}<span class="leading-snug">${escapeHtml(message)}</span>`;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    // Security helper against XSS
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
